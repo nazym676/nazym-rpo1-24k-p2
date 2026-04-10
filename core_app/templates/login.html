@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-body p-4">
+
+                <h4 class="text-center fw-bold mb-4">
+                    Вход в KaspiBoard
+                </h4>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label">Имя пользователя</label>
+                        {{ form.username }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Пароль</label>
+                        {{ form.password }}
+                    </div>
+
+                    <button type="submit" class="btn btn-danger w-100 rounded-pill py-2">
+                        Войти
+                    </button>
+                </form>
+
+                <div class="text-center mt-3">
+                    Нет аккаунта?
+                    <a href="{% url 'register' %}" class="text-danger fw-semibold text-decoration-none">
+                        Регистрация
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

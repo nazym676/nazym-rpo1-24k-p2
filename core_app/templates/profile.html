@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}Мой профиль{% endblock %}
+
+{% block content %}
+
+<h2 class="fw-bold mb-4">Привет, {{ user.first_name|default:user.username }}!</h2>
+
+<div class="row g-4">
+    <div class="col-md-7">
+        <h4 class="fw-bold mb-3">Мои объявления ({{ my_ads.count }})</h4>
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="list-group list-group-flush rounded-4">
+                {% for ad in my_ads %}
+                <div class="list-group-item p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-1"><a href="{% url 'ad_detail' ad.uuid %}" class="text-dark text-decoration-none">{{ ad.title }}</a></h5>
+                            <p class="text-danger fw-bold mb-1">{{ ad.price }} ₸</p>
+                            {% if ad.is_moderated %}
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">Активно</span>
+                            {% else %}
+                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle">На проверке</span>
+                            {% endif %}
+                        </div>
+                        <a href="{% url 'ad_update' ad.uuid %}" class="btn btn-light btn-sm">Редактировать</a>
+                    </div>
+                </div>
+                {% empty %}
+       <div class="p-5 text-center text-muted">У вас ещё нет объявлений.</div>
+                {% endfor %}
+            </div>
+        </div>
+         <h4 class="fw-bold mb-3 mt-3">Отзывы обо мне</h4>
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <p class="mb-4">
+                    <strong>Мой рейтинг:</strong>
+                    {% if my_rating %}
+                        {{ my_rating|floatformat:1 }} / 5
+                    {% else %}
+                        Пока нет оценок
+                    {% endif %}
+                </p>
+
+                {% for review in my_reviews %}
+                <div class="{% if not forloop.last %}border-bottom{% endif %} pb-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <strong>{{ review.reviewer.username }}</strong>
+                        <small class="text-muted">{{ review.created_at|date:"d.m.Y H:i" }}</small>
+                    </div>
+
+                    <div class="mb-2">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= review.rating %}
+                                <span class="star">★</span>
+                            {% else %}
+                                <span class="star text-muted">☆</span>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <p class="mb-0 text-secondary" style="white-space: pre-line;">{{ review.comment }}</p>
+                </div>
+                {% empty %}
+                <p class="text-muted mb-0">Пока нет отзывов</p>
+                {% endfor %}
+                </div>
+            </div>
+        </div>
+<div class="col-md-5">
+    <h4 class="fw-bold mb-3">Избранное ({{ favorites.count }})</h4>
+    <div class="row row-cols-1 g-3">
+        {% for fav in favorites %}
+        <div class="col">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-1 text-truncate" style="max-width: 200px;"><a href="{% url 'ad_detail' fav.ad.uuid %}" class="text-dark text-decoration-none">{{ fav.ad.title }}</a></h6>
+                        <p class="text-danger fw-bold mb-0">{{ fav.ad.price }} ₸</p>
+                    </div>
+                    <a href="{% url 'toggle_favorite' fav.ad.uuid %}" class="btn btn-light text-danger rounded-circle">♥</a></div>
+            </div>
+        </div>
+    </div>
+{% empty %}
+    <div class="col-12 p-4 text-center bg-white rounded-4 shadow-sm text-muted">Тут пока пусто.</div>
+{% endfor %}
+         </div>
+    </div>
+</div>
+{% endblock %}
